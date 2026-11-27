@@ -1,0 +1,24 @@
+from fastapi import FastAPI
+
+from app.models import OrderRequest, OrderResponse
+from app.repository import OrderRepository
+from app.service import OrderService
+
+app = FastAPI(title="CommerceHub Order Management")
+repository = OrderRepository()
+service = OrderService(repository)
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+	return {"status": "ok"}
+
+
+@app.post("/orders", response_model=OrderResponse, status_code=201)
+def create_order(order: OrderRequest) -> OrderResponse:
+	return service.create_order(order)
+
+
+@app.get("/orders", response_model=list[OrderResponse])
+def list_orders() -> list[OrderResponse]:
+	return service.list_orders()
