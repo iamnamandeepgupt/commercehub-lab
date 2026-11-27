@@ -1,6 +1,6 @@
 """Order business rules."""
 
-from app.models import OrderRequest, OrderResponse
+from app.models import OrderItem, OrderRequest, OrderResponse
 from app.repository import OrderRepository
 
 
@@ -8,10 +8,14 @@ class OrderService:
 	def __init__(self, repository: OrderRepository) -> None:
 		self._repository = repository
 
-	def create_order(self, order: OrderRequest) -> OrderResponse:
-		total = round(
-			sum(item.quantity * item.unit_price for item in order.items), 2
+	def calculate_total(self, items: list[OrderItem]) -> float:
+		return round(
+			sum(item.quantity * item.unit_price for item in items),
+			2,
 		)
+
+	def create_order(self, order: OrderRequest) -> OrderResponse:
+		total = self.calculate_total(order.items)
 		return self._repository.save({**order.model_dump(), "total": total})
 
 	def list_orders(self) -> list[OrderResponse]:

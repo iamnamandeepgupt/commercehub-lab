@@ -2,13 +2,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import main
-from app.repository import OrderRepository
+from app.repository import InMemoryOrderRepository
 from app.service import OrderService
 
 
 @pytest.fixture
 def client(monkeypatch):
-    monkeypatch.setattr(main, "service", OrderService(OrderRepository()))
+    monkeypatch.setattr(main, "service", OrderService(InMemoryOrderRepository()))
     with TestClient(main.app) as test_client:
         yield test_client
 
